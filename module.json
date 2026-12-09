@@ -1,0 +1,30 @@
+{
+  "manifest": 1,
+  "id": "rewind",
+  "name": "Rewind",
+  "version": "0.1.0",
+  "description": "Undo for anything an agent does to your files: deduplicated checkpoints of any folder, diffs, one-step restore with a safety checkpoint, a watcher with a mass-deletion alarm, and a hook that checkpoints before risky tools.",
+  "author": "SINNON.NET",
+  "homepage": "https://github.com/VitaliKirpuChroma/agi-module-rewind",
+  "license": "MIT",
+  "run": ["python", "main.py"],
+  "needs": ["python"],
+  "ui": "/ui/",
+  "settings": [
+    {"key": "max_file_mb", "label": "Largest file to keep (MB)", "type": "number", "default": "50", "help": "Files bigger than this are left out of checkpoints. 0 keeps every size."},
+    {"key": "ignore", "label": "Also ignore", "default": "", "help": ".gitignore-style patterns, separated by commas or new lines, like *.log, secrets/. A .rewindignore file in a folder adds more."},
+    {"key": "poll_seconds", "label": "Check watched folders every (s)", "type": "number", "default": "5", "help": "How often the watcher looks at protected folders. Raise it for very large folders."},
+    {"key": "settle_seconds", "label": "Checkpoint after quiet (s)", "type": "number", "default": "10", "help": "A watched folder is checkpointed once it has stopped changing for this long."},
+    {"key": "alarm_files", "label": "Alarm at files changed at once", "type": "number", "default": "25", "help": "Raise big_change (and tell you) when this many files are deleted or changed in one go, or half a folder is deleted."},
+    {"key": "keep_last", "label": "Keep newest checkpoints", "type": "number", "default": "50", "help": "Pruning keeps at least this many newest checkpoints per folder."},
+    {"key": "keep_daily", "label": "Keep one a day for (days)", "type": "number", "default": "30", "help": "Pruning also keeps the newest checkpoint of each day for this many days."},
+    {"key": "auto_prune", "label": "Prune automatically", "type": "toggle", "default": "true", "help": "Prune a watched folder's checkpoints by the rules above after each automatic checkpoint."},
+    {"key": "guard_any_folder", "label": "Guard unprotected folders", "type": "toggle", "default": "true", "help": "The guard hook also checkpoints the project folder of a path outside your protected folders."},
+    {"key": "max_files", "label": "Guard folder file limit", "type": "number", "default": "50000", "help": "The guard hook skips folders with more files than this."}
+  ],
+  "events": [
+    {"type": "checkpoint_created", "about": "A checkpoint was taken (key: its id, name: the folder, text: what changed)."},
+    {"type": "restore_done", "about": "A folder was restored to a checkpoint (key: the checkpoint id, text: what was put back and the safety checkpoint)."},
+    {"type": "big_change", "about": "Many files in a protected folder were deleted or changed at once, or it is gone (key: the folder, text: which checkpoint still has them)."}
+  ]
+}
