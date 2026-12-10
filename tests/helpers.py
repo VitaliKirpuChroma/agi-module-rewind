@@ -39,7 +39,7 @@ class Base(unittest.TestCase):
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.root = Path(self.tmp.name)
+        self.root = Path(self.tmp.name).resolve()
         self.agi = RecordingAgi()
         self.app = main.build(config(self.root, HERE, **self.settings), agi=self.agi)
         self.rw = self.app.rewind
