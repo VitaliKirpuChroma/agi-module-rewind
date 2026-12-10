@@ -4,6 +4,8 @@
   const { h, api, toast, guard, sheet, bytes, num, actions, subtitle, empty, badge } = window.kit;
   const root = document.getElementById('app');
   const KINDS = { manual: 'Manual', auto: 'Automatic', guard: 'Before a tool', safety: 'Safety', restore: 'Restored' };
+  // A link can open a comparison: #a=12&b=15&file=src/app.py (b left out compares with now).
+  const LINK = new URLSearchParams(location.hash.slice(1));
   const S = { summary: null, folder: null, cps: [], a: null, b: null, diff: null, file: null, view: localStorage.getItem('rw-view') || 'split', checked: new Set(), filter: '', latest: null };
 
   const el = { stats: h('div', { class: 'rw-stats' }), main: h('div', { style: { display: 'grid', gap: '16px' } }) };
@@ -83,6 +85,10 @@
     S.total = got.total;
     S.latest = S.cps.length ? S.cps[0].id : null;
     if (!keep || !cpById(S.a)) { S.a = S.latest; S.b = null; }
+    if (LINK.has('a') && cpById(+LINK.get('a'))) {
+      S.a = +LINK.get('a'); S.b = cpById(+LINK.get('b')) ? +LINK.get('b') : null;
+      LINK.delete('a');
+    }
     if (S.b != null && !cpById(S.b)) S.b = null;
     renderMain();
     if (!keep) loadDiff();
@@ -199,7 +205,10 @@
     if (want[0] !== S.a || want[1] !== S.b) return;
     S.diff = got || null;
     renderDiff();
-    if (got && got.changes.length) loadFile(got.changes[0].path);
+    if (!got || !got.changes.length) return;
+    const linked = LINK.get('file');
+    LINK.delete('file');
+    loadFile(got.changes.some((c) => c.path === linked) ? linked : got.changes[0].path);
   }
 
   function renderDiff() {
