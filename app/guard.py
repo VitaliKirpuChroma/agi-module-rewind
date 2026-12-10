@@ -21,7 +21,8 @@ CWD_KEYS = ("cwd", "workdir", "work_dir", "working_dir", "working_directory", "d
             "root", "project", "workspace")
 TEXT_KEYS = {"command", "cmd", "text", "script", "input", "keys", "code", "args", "arguments", "line"}
 WIN_PATH = re.compile(r"(?:\"([A-Za-z]:[\\/][^\"]*)\"|'([A-Za-z]:[\\/][^']*)'|([A-Za-z]:[\\/][^\s\"'|&;<>]*))")
-NIX_PATH = re.compile(r"(?:^|[\s=\"'])((?:~|/(?:home|Users|mnt|srv|opt|var|tmp|data|work|projects?))/[^\s\"'|&;<>]*)")
+NIX_ROOT = r"(?:~|/(?:home|Users|mnt|srv|opt|var|tmp|data|work|projects?))/"
+NIX_PATH = re.compile(rf"(?:\"({NIX_ROOT}[^\"]*)\"|'({NIX_ROOT}[^']*)'|(?:^|[\s=])({NIX_ROOT}[^\s\"'|&;<>]*))")
 
 
 def risky(tool: str) -> bool:
@@ -61,7 +62,7 @@ def _from_text(text: str) -> List[str]:
     for m in WIN_PATH.finditer(text):
         found.append((m.group(1) or m.group(2) or m.group(3)).rstrip(".,)"))
     for m in NIX_PATH.finditer(text):
-        found.append(m.group(1).rstrip(".,)"))
+        found.append((m.group(1) or m.group(2) or m.group(3)).rstrip(".,)"))
     return found
 
 
